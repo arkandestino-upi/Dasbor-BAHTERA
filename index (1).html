@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAHTERA | Dasbor Slot Balik &amp; Emisi KPNB</title>
+<style>
+  :root{
+    --navy:#1f3864; --navy2:#2a4a7f; --ink:#1b1b1b; --muted:#7a7a7a;
+    --panel:#f6f8fb; --line:#cfd6e0; --green:#548235; --amber:#bf9000;
+    --red:#c00000; --blue:#2e75b6; --track:#d9d9d9;
+    --okbg:#e8f2e1; --badbg:#fbe5e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);
+    font-family:"Liberation Serif","Times New Roman",Times,Georgia,serif;font-size:15px}
+  .wrap{max-width:1120px;margin:18px auto;padding:0 12px}
+  header{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;
+    padding:12px 20px;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
+  header h1 .sep{opacity:.9;margin:0 8px;font-weight:400}
+  header .meta{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  header select{font:inherit;font-size:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:3px;padding:1px 2px;cursor:pointer}
+  header select option{color:#000}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border:1px solid #e3e3e3;border-top:none}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px 14px;min-height:196px}
+  .panel h2{margin:0 0 12px;font-size:16.5px;color:var(--navy);font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .panel h2 .tools{font-weight:400;font-size:12.5px}
+  .link{background:none;border:none;color:var(--navy2);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:none}
+  .link:hover{text-decoration:underline}
+
+  /* Panel 1 */
+  .slot{display:grid;grid-template-columns:1fr 110px 30px;align-items:center;padding:5px 8px;font-size:14.5px}
+  .slot .v{font-weight:700}
+  .slot .dot{width:15px;height:15px;border-radius:50%;justify-self:center}
+  .slot.sub{font-size:13px;color:#444;padding:2px 8px 2px 26px}
+  .slot.sub .dot{width:10px;height:10px}
+  .slot .name button{font-size:12px;margin-left:6px}
+  .c-ok{color:var(--green)} .c-lim{color:var(--amber)} .c-full{color:var(--red)}
+  .b-ok{background:var(--green)} .b-lim{background:var(--amber)} .b-full{background:var(--red)}
+
+  /* key-value rows */
+  .kv{display:grid;grid-template-columns:120px 1fr;align-items:center;padding:5px 6px;font-size:14.5px;gap:10px}
+  .p3 .kv{grid-template-columns:150px 1fr}
+  .kv .k{color:var(--muted)}
+  .kv select,.kv input,.p4 select,.p4 input[type=number]{font:inherit;font-size:14.5px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:3px;padding:1px 4px}
+  .kv input[type=number]{width:58px}
+  .st-ok{color:var(--green);font-weight:700} .st-bad{color:var(--red);font-weight:700}
+  .small{font-size:12.5px;color:var(--muted)}
+  .btn{font:inherit;font-size:13.5px;background:var(--navy);color:#fff;border:none;border-radius:3px;padding:4px 12px;cursor:pointer}
+  .btn:disabled{background:#9aa6b8;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .actions{display:flex;gap:8px;align-items:center;padding:6px 6px 0;flex-wrap:wrap}
+
+  table.book{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  table.book th,table.book td{border-top:1px solid var(--line);padding:3px 4px;text-align:left}
+  table.book th{color:var(--muted);font-weight:400}
+  table.book td.r{text-align:right}
+
+  /* Panel 4 */
+  .p4 .row{padding:5px 6px;font-size:14.5px}
+  .bar{position:relative;height:14px;margin:10px 6px 12px;background:var(--track);border-radius:8px}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:8px}
+  .bar input{position:absolute;inset:-6px 0;width:100%;height:26px;margin:0;opacity:0;cursor:pointer}
+  .verdict{margin:8px 6px 0;border:1px solid var(--red);background:var(--badbg);color:var(--red);font-weight:700;
+    text-align:center;border-radius:4px;padding:9px 8px;font-size:14px}
+  .verdict.ok{border-color:var(--green);background:var(--okbg);color:var(--green)}
+
+  .calc{display:none;margin:8px 6px 0;background:#fff;border:1px dashed var(--line);border-radius:4px;padding:8px 10px;font-size:12.5px;line-height:1.5}
+  .calc.open{display:block}
+  .calc code{font-family:"Liberation Mono",Consolas,monospace;font-size:12px}
+  .calc .src{color:var(--muted);margin-top:4px}
+  .calc table{border-collapse:collapse;width:100%}
+  .calc td{padding:1px 4px;border-bottom:1px solid #eef0f3}
+  .calc td input{width:60px;font:inherit;font-size:12px}
+
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);padding:6px 8px 0}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  footer{font-size:12px;color:var(--muted);padding:8px 2px}
+
+/* gaya lembar muatan: datar, garis tipis, tanpa kartu */
+body{background:#fff;color:#17222b;font-family:"Segoe UI",Arial,sans-serif}
+header{background:#fff!important;color:#17222b!important;border:0;border-bottom:3px solid #17222b!important;border-radius:0!important;padding:8px 0!important}
+header *{color:#17222b!important}
+header select{background:#fff!important;border:1px solid #8a959d!important}
+.grid{border:0!important;padding:0!important;background:#fff!important;gap:0 40px!important;grid-template-columns:1.15fr 1fr!important}
+.panel{background:#fff!important;border:0!important;border-bottom:1px solid #c9d0d5!important;border-radius:0!important;box-shadow:none!important;padding:14px 0!important}
+h2,h2 *{color:#17222b}
+h2 .link,.link{color:#0f6b6b;text-decoration:underline}
+.btn{background:#0f6b6b;border-radius:2px}
+select,input{border-radius:2px}
+.slot{display:grid!important;grid-template-columns:190px 1fr 92px;align-items:center;gap:12px;border-bottom:1px dotted #c9d0d5}
+.slot .v{grid-column:3;grid-row:1;text-align:right;color:#17222b!important;font-variant-numeric:tabular-nums}
+.slot .bar{grid-column:2;grid-row:1;height:14px;border:1px solid #17222b;background:#fff}
+.bar i{display:block;height:100%;background:#17222b}
+.bar.full{border-color:#c2540a}.bar.full i{background:#c2540a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BAHTERA<span class="sep">|</span>Dasbor Slot Balik &amp; Emisi KPNB</h1>
+    <div class="meta">Periode: <select id="week" aria-label="Periode minggu"></select> · Jaringan: R2+R4+R7+R8</div>
+  </header>
+
+  <div class="grid">
+    <!-- ===================== 1. PETA SISA SLOT ===================== -->
+    <section class="panel p1">
+      <h2>Peta sisa slot arah balik <span class="tools"><button class="link" data-calc="c1">Lihat hitungan</button></span></h2>
+      <div id="slotList"></div>
+      <div class="legend">Bagian gelap: sudah terisi. Bagian putih: masih bisa dijual. Jingga: penuh.</div>
+      <div class="calc" id="c1">
+        <div><code>Sisa slot = 95% × kapasitas mingguan − muatan balik model − kuota BAHTERA terpesan</code></div>
+        <div>Angka R7 adalah ruas tersempit (bottleneck) dari lima ruas SRD → TMT → KRT → LSJ → PGD → TSM. Muatan dapat diubah untuk menjalankan ulang peta setelah model diperbarui.</div>
+        <table id="segTable"></table>
+        <div class="actions" style="padding-left:0"><button class="btn ghost" id="resetModel">Kembalikan ke keluaran model</button></div>
+        <div class="src">Sumber: Tabel 35 (Alternatif A). Ruas penuh otomatis tertutup (Tabel 43). Ambang kuning &lt; 50 TEU adalah asumsi dasbor.</div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. PESAN KUOTA ===================== -->
+    <section class="panel p2">
+      <h2>Pesan kuota slot balik <span class="tools"><button class="link" data-calc="c2">Lihat hitungan</button></span></h2>
+      <div class="kv"><span class="k">Lane</span><span><select id="lane"></select> <span class="small" id="laneRoute"></span></span></div>
+      <div class="kv"><span class="k">Jumlah</span><span><input type="number" id="qty" min="1" step="1" value="6"> TEU / minggu <span class="small" id="target"></span></span></div>
+      <div class="kv"><span class="k">Margin</span><span id="margin"></span></div>
+      <div class="kv"><span class="k">Status</span><span id="status"></span></div>
+      <div class="kv"><span class="k">Jadwal</span><span>Pesan H-7 · Konfirmasi H-3 · Serah H-1<br><span class="small" id="dates"></span></span></div>
+      <div class="actions"><button class="btn" id="bookBtn">Pesan kuota</button><span class="small" id="bookMsg"></span></div>
+      <div id="bookWrap"></div>
+      <div class="calc" id="c2">
+        <div><code>Margin per TEU = tarif arah barat − biaya bongkar muat</code> (BBM tidak dihitung karena kapal tetap berlayar).</div>
+        <div id="c2detail"></div>
+        <div>Status DITERIMA bila setiap ruas yang dilalui lane punya sisa slot ≥ jumlah pesanan. Lane TRB → TSM memakai R4 (atau R8 bila R4 kurang) lalu R2, dengan pemindahan muatan di BNR (lahan 56 dari 140 TEU/mgg terpakai).</div>
+        <div>Pesanan yang tidak dikonfirmasi pada H-3 dilepas dan ditawarkan ke pelabuhan lain pada rute yang sama.</div>
+        <div class="src">Sumber: Tabel 36 (lane prioritas), Tabel 43 (pemesanan kuota), §3.11.4.</div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. KARTU EMISI ===================== -->
+    <section class="panel p3">
+      <h2>Kartu emisi per kontainer <span class="tools"><button class="link" id="dlCard">Unduh kartu</button></span></h2>
+      <div class="kv"><span class="k">Pengiriman</span><span><input type="number" id="eQty" min="1" step="1" value="1"> TEU, <select id="eLane"></select></span></div>
+      <div class="kv"><span class="k">Jarak</span><span id="eDist"></span></div>
+      <div class="kv"><span class="k">Intensitas jaringan</span><span><select id="eInt"></select></span></div>
+      <div class="kv"><span class="k">Emisi</span><span id="eOut" style="font-weight:700"></span></div>
+      <div class="kv"><span class="k">Metode</span><span>GLEC v3 / ISO 14083 · <button class="link" data-calc="c3">Lihat hitungan</button></span></div>
+      <div class="calc" id="c3"></div>
+    </section>
+
+    <!-- ===================== 4. SIMULATOR BBM ===================== -->
+    <section class="panel p4">
+      <h2>Simulator bahan bakar alternatif <span class="tools"><button class="link" data-calc="c4">Lihat hitungan</button></span></h2>
+      <div class="row">Campuran B30 · selisih harga <b id="premTxt"></b> ·
+        <select id="scope" aria-label="Cakupan">
+          <option value="all">Seluruh armada</option>
+          <option value="R4">Pilot B30 di R4</option>
+          <option value="R2">Hanya R2</option>
+          <option value="R7">Hanya R7</option>
+          <option value="R8">Hanya R8</option>
+        </select>
+      </div>
+      <div class="bar" title="Geser untuk mengubah selisih harga"><div class="fill" id="fill"></div>
+        <input type="range" id="prem" min="0" max="7.5" step="0.05" aria-label="Selisih harga (Rp juta/ton)"></div>
+      <div class="row" id="totTxt"></div>
+      <div class="row" id="co2Txt"></div>
+      <div class="row small"><label><input type="checkbox" id="shipperPays"> Pengirim menanggung selisih harga</label></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="calc" id="c4">
+        <table>
+          <tr><td>Selisih harga B30</td><td><input type="number" id="usd" step="1" value="267"> US$/ton × kurs <input type="number" id="fx" step="100" value="16500" style="width:70px"> Rp/US$</td></tr>
+          <tr><td>Penurunan CO₂ per ton BBM</td><td><input type="number" id="red" step="0.1" value="20"> % (well-to-wake; GCMD ±20,3%)</td></tr>
+        </table>
+        <div id="c4detail" style="margin-top:6px"></div>
+        <div class="src">Sumber: Tabel 18 (BBM per rute), Tabel 37 (simulasi), §3.11.6; KPI2 ≤ Rp 489 M (Tabel 5). Ditinjau setiap triwulan oleh Keuangan (Tabel 43).</div>
+      </div>
+    </section>
+  </div>
+  <footer>Keluaran model: Alternatif A (R2 + R4 + R7 + R8), divalidasi Excel. Setiap angka dapat ditelusuri lewat Lihat hitungan. Pesanan tersimpan di peramban ini. <button class="link" id="resetDemo">Reset demo</button></footer>
+</div>
+
+<script>
+/* ======================= DATA DARI LAPORAN ======================= */
+// Tabel 35 – ruas arah balik (kapasitas TEU/mgg, muatan balik hasil model TEU/mgg)
+const SEG_DEFAULT = [
+  {id:'R7a', r:'R7', a:'SRD', b:'TMT', cap:250, load:23.0},
+  {id:'R7b', r:'R7', a:'TMT', b:'KRT', cap:250, load:29.0},
+  {id:'R7c', r:'R7', a:'KRT', b:'LSJ', cap:250, load:39.0},
+  {id:'R7d', r:'R7', a:'LSJ', b:'PGD', cap:250, load:38.5},
+  {id:'R7e', r:'R7', a:'PGD', b:'TSM', cap:250, load:41.5},
+  {id:'R2',  r:'R2', a:'BNR', b:'TSM', cap:250, load:45.5},
+  {id:'R4',  r:'R4', a:'TRB', b:'BNR', cap:100, load:31.0},
+  {id:'R8a', r:'R8', a:'TRB', b:'BNR', cap:100, load:61.5},
+  {id:'R8b', r:'R8', a:'BNR', b:'TKU', cap:100, load:95.0},
+];
+const LOAD_FACTOR = 0.95;
+const PROGRAM_CAP = 102;            // batas program: +50% muatan balik (TEU/mgg)
+const LIMITED = 50;                 // ambang "Terbatas" (asumsi dasbor)
+const BNR_TS = {cap:140, used:56};  // lahan pemindahan muatan BNR (§4.2)
+
+// Tabel 36 – lane prioritas; jarak dari Tabel 57
+const LANES = [
+  {id:'SRD', from:'SRD', route:'R7 langsung', tarif:11.80, bm:2.15, target:6, nm:1940, paths:[['R7a','R7b','R7c','R7d','R7e']]},
+  {id:'TMT', from:'TMT', route:'R7 langsung', tarif:8.60,  bm:2.10, target:5, nm:1355, paths:[['R7b','R7c','R7d','R7e']]},
+  {id:'KRT', from:'KRT', route:'R7 langsung', tarif:7.10,  bm:2.00, target:4, nm:1090, paths:[['R7c','R7d','R7e']]},
+  {id:'LSJ', from:'LSJ', route:'R7 langsung', tarif:5.80,  bm:2.05, target:3, nm:840,  paths:[['R7d','R7e']]},
+  {id:'TRB', from:'TRB', route:'R4/R8 lalu R2', tarif:5.50, bm:4.45, target:2, nm:null, paths:[['R4','R2'],['R8a','R2']], ts:true},
+];
+
+// Tabel 18 – BBM per rute (ton/th); Tabel 9/18 – biaya Alternatif A
+const FUEL = {R2:1936.3, R4:945.0, R7:4522.1, R8:3162.5};
+const FUEL_TOTAL = 10565.9;
+const COST_BASE = 462.70;   // Rp miliar/th
+const CONTRIB_BASE = 0.46;  // Rp miliar/th
+const KPI2_LIMIT = 489;     // Rp miliar/th
+const EF = 3.114;           // t CO2 / t BBM
+const CO2_BASE = 32902;     // ton/th (KPI6)
+const INT_BASE = 0.379;     // kg/TEU-km (KPI7)
+const NM_KM = 1.852;
+
+/* ======================= STATE ======================= */
+const store = {
+  get(k,d){try{const v=localStorage.getItem('bahtera_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('bahtera_'+k,JSON.stringify(v))}catch(e){}}
+};
+let SEG = store.get('seg', null) || JSON.parse(JSON.stringify(SEG_DEFAULT));
+let bookings = store.get('bookings', []);   // {id, week, lane, qty, path, status}
+let week = store.get('week', 14);
+let expandR7 = false;
+
+/* ======================= UTIL ======================= */
+const $ = id => document.getElementById(id);
+const fmt = (n,d=0) => n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const seg = id => SEG.find(s=>s.id===id);
+const arrow = (a,b) => `${a} → ${b}`;
+function booked(segId, excludeId){
+  return bookings.filter(b=>b.week===week && b.id!==excludeId && b.path.includes(segId)).reduce((s,b)=>s+b.qty,0);
+}
+function sisa(segId){ const s=seg(segId); return Math.max(0, LOAD_FACTOR*s.cap - s.load - booked(segId)); }
+function tsFree(){ return BNR_TS.cap - BNR_TS.used - bookings.filter(b=>b.week===week && b.lane==='TRB').reduce((s,b)=>s+b.qty,0); }
+function cls(v){ return v<=0 ? 'full' : (v<LIMITED ? 'lim' : 'ok'); }
+function label(v){ return v<=0 ? '0 (penuh)' : `${fmt(Math.floor(v))} TEU`; }
+function save(){ store.set('seg',SEG); store.set('bookings',bookings); store.set('week',week); }
+
+/* ======================= PANEL 1 ======================= */
+function bar(id){ const u=Math.min(100,100*(1-sisa(id)/(LOAD_FACTOR*seg(id).cap))); return `<span class="bar ${sisa(id)<=0?'full':''}" title="terisi ${fmt(u)}%"><i style="width:${u}%"></i></span>`; }
+function renderSlots(){
+  const r7 = ['R7a','R7b','R7c','R7d','R7e'];
+  const r7min = Math.min(...r7.map(sisa));
+  const rows = [];
+  const r7txt = r7min<=0 ? '0 (penuh)' : `±${fmt(Math.round(r7min/10)*10)} TEU`;
+  rows.push(`<div class="slot"><span class="name">R7 SRD→…→TSM<button class="link" id="tgR7">${expandR7?'tutup':'rincian'}</button></span>
+     <span class="v c-${cls(r7min)}">${r7txt}</span>${bar(r7.reduce((a,b)=>sisa(b)<sisa(a)?b:a))}</div>`);
+  if(expandR7) r7.forEach(id=>{const v=sisa(id),s=seg(id);
+    rows.push(`<div class="slot sub"><span>${arrow(s.a,s.b)}</span><span class="v c-${cls(v)}">${v<=0?'0 (penuh)':fmt(v,1)+' TEU'}</span>${bar(id)}</div>`)});
+  ['R2','R4','R8a','R8b'].forEach(id=>{const v=sisa(id),s=seg(id);
+    rows.push(`<div class="slot"><span>${s.r} ${s.a}→${s.b}</span><span class="v c-${cls(v)}">${label(v)}</span>${bar(id)}</div>`)});
+  $('slotList').innerHTML = rows.join('');
+  $('tgR7').onclick = ()=>{expandR7=!expandR7; renderSlots();};
+
+  // tabel hitungan (bisa diedit)
+  let t = `<tr><td><b>Ruas</b></td><td><b>Kap.</b></td><td><b>95%</b></td><td><b>Muatan model</b></td><td><b>Kuota terpesan</b></td><td><b>Sisa</b></td></tr>`;
+  SEG.forEach(s=>{ t += `<tr><td>${s.r} ${arrow(s.a,s.b)}</td><td>${s.cap}</td><td>${fmt(LOAD_FACTOR*s.cap,1)}</td>
+    <td><input type="number" step="0.5" min="0" data-seg="${s.id}" value="${s.load}"></td><td>${fmt(booked(s.id))}</td><td><b class="c-${cls(sisa(s.id))}">${fmt(sisa(s.id),1)}</b></td></tr>`;});
+  $('segTable').innerHTML = t;
+  $('segTable').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{
+    const v=parseFloat(inp.value); if(!isNaN(v)&&v>=0){seg(inp.dataset.seg).load=v; save(); renderAll();}
+  });
+}
+
+/* ======================= PANEL 2 ======================= */
+function evalLane(laneId, qty){
+  const L = LANES.find(l=>l.id===laneId);
+  const used = bookings.filter(b=>b.week===week).reduce((a,b)=>a+b.qty,0);
+  if(used+qty > PROGRAM_CAP) return {path:L.paths[0], ok:false, reason:{id:'CAP', v:PROGRAM_CAP-used}};
+  let best=null;
+  for(const p of L.paths){
+    const mins = p.map(id=>({id, v:sisa(id)}));
+    const bottleneck = mins.reduce((a,b)=>b.v<a.v?b:a);
+    let ok = bottleneck.v >= qty;
+    let reason = bottleneck;
+    if(ok && L.ts && tsFree() < qty){ ok=false; reason={id:'TS', v:tsFree()}; }
+    const res = {path:p, ok, reason};
+    if(ok) return res;
+    if(!best || reason.v > best.reason.v) best=res;
+  }
+  return best;
+}
+function sailDate(w){ // hari keberangkatan = Senin minggu ke-w tahun 2027 (tahun pertama program)
+  const jan4 = new Date(Date.UTC(2027,0,4)); const dow = (jan4.getUTCDay()+6)%7;
+  const mon1 = new Date(jan4); mon1.setUTCDate(jan4.getUTCDate()-dow);
+  const d = new Date(mon1); d.setUTCDate(mon1.getUTCDate()+(w-1)*7); return d;
+}
+const dstr = (d,off)=>{const x=new Date(d); x.setUTCDate(x.getUTCDate()+off);
+  return x.toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'});};
+
+function renderBooking(){
+  const L = LANES.find(l=>l.id===$('lane').value);
+  const qty = Math.max(0, parseInt($('qty').value)||0);
+  const m = L.tarif - L.bm;
+  $('laneRoute').textContent = `(${L.route})`;
+  $('target').textContent = `· target th-1: +${L.target}`;
+  $('margin').innerHTML = `Rp ${fmt(m,2)} juta per TEU <span class="small">· Rp ${fmt(m*qty,1)} jt/mgg</span>`;
+  const r = evalLane(L.id, qty);
+  if(qty<=0){ $('status').innerHTML = `<span class="small">Isi jumlah TEU</span>`; $('bookBtn').disabled=true; }
+  else if(r.ok){ $('status').innerHTML = `<span class="st-ok">DITERIMA · sisa ruas cukup</span>`; $('bookBtn').disabled=false; }
+  else {
+    let why;
+    if(r.reason.id==='CAP') why = `batas program ${PROGRAM_CAP} TEU/minggu, sisa ${fmt(Math.max(0,r.reason.v))} TEU`;
+    else if(r.reason.id==='TS') why = `lahan BNR sisa ${fmt(r.reason.v)} TEU`;
+    else { const s=seg(r.reason.id); why = r.reason.v<=0 ? `ruas ${s.r} ${arrow(s.a,s.b)} penuh` : `ruas ${s.r} ${arrow(s.a,s.b)} sisa ${fmt(Math.floor(r.reason.v))} TEU`; }
+    $('status').innerHTML = `<span class="st-bad">DITOLAK · ${why}</span>`; $('bookBtn').disabled=true;
+  }
+  const sd = sailDate(week);
+  $('dates').textContent = `Minggu ${week}/2027, berangkat ${dstr(sd,0)}: pesan s.d. ${dstr(sd,-7)} · konfirmasi ${dstr(sd,-3)} · serah ${dstr(sd,-1)}`;
+
+  $('c2detail').innerHTML = `<code>${L.from} → TSM: Rp ${fmt(L.tarif,2)} − Rp ${fmt(L.bm,2)} = Rp ${fmt(m,2)} juta/TEU</code><br>
+    <code>${qty} TEU × Rp ${fmt(m,2)} jt = Rp ${fmt(m*qty,2)} jt/mgg ≈ Rp ${fmt(m*qty*52/1000,2)} M/th</code><br>
+    Ruas dilalui: ${(r?r.path:L.paths[0]).map(id=>{const s=seg(id);return `${s.r} ${arrow(s.a,s.b)} (sisa ${fmt(sisa(id),1)})`}).join(', ')}${L.ts?`; lahan BNR sisa ${fmt(tsFree())} TEU`:''}.`;
+
+  // daftar pesanan minggu ini
+  const list = bookings.filter(b=>b.week===week);
+  if(!list.length){ $('bookWrap').innerHTML=''; return; }
+  let tot=0;
+  let h = `<table class="book"><tr><th>Lane</th><th class="r">TEU</th><th class="r">Margin (Rp jt)</th><th>Status</th><th></th></tr>`;
+  list.forEach(b=>{ const l=LANES.find(x=>x.id===b.lane); const mm=(l.tarif-l.bm)*b.qty; tot+=mm;
+    h+=`<tr><td>${l.from} → TSM</td><td class="r">${b.qty}</td><td class="r">${fmt(mm,2)}</td>
+      <td>${b.status==='conf'?'<span class="st-ok">Terkonfirmasi</span>':'Menunggu H-3'}</td>
+      <td>${b.status==='conf'?'':`<button class="link" data-conf="${b.id}">Konfirmasi</button> · `}<button class="link" data-rel="${b.id}">Lepas</button></td></tr>`;});
+  const totQ = list.reduce((s,b)=>s+b.qty,0);
+  h+=`<tr><td><b>Total</b></td><td class="r"><b>${totQ}</b></td><td class="r"><b>${fmt(tot,2)}</b></td><td colspan="2" class="small">target +20 TEU/mgg</td></tr></table>`;
+  $('bookWrap').innerHTML=h;
+  $('bookWrap').querySelectorAll('[data-conf]').forEach(b=>b.onclick=()=>{bookings.find(x=>x.id===b.dataset.conf).status='conf'; save(); renderAll();});
+  $('bookWrap').querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{bookings=bookings.filter(x=>x.id!==b.dataset.rel); save(); renderAll(); $('bookMsg').textContent='Slot dilepas dan ditawarkan ke pelabuhan lain pada rute yang sama.';});
+}
+function doBook(){
+  const lane=$('lane').value, qty=parseInt($('qty').value)||0;
+  const r=evalLane(lane,qty); if(!r||!r.ok) return;
+  bookings.push({id:'b'+Date.now(), week, lane, qty, path:r.path, status:'wait'});
+  save(); renderAll(); $('bookMsg').textContent=`${qty} TEU ${lane} → TSM tercatat; peta sisa slot diperbarui.`;
+}
+
+/* ======================= PANEL 4 (dipakai juga di panel 3) ======================= */
+function sim(){
+  const usdRp = (parseFloat($('usd').value)||0)*(parseFloat($('fx').value)||0)/1e6;
+  const prem = parseFloat($('prem').value);
+  const scope = $('scope').value;
+  const fuel = scope==='all' ? FUEL_TOTAL : FUEL[scope];
+  const red = (parseFloat($('red').value)||0)/100;
+  const add = fuel*prem/1000;                       // Rp miliar/th
+  const total = COST_BASE + add;
+  const contrib = CONTRIB_BASE - add;
+  const co2Cut = fuel*EF*red;                        // ton/th
+  const perT = co2Cut>0 ? add*1e3/co2Cut : 0;        // Rp juta/ton CO2
+  const breakeven = (KPI2_LIMIT-COST_BASE)/fuel*1000;// Rp juta/ton BBM
+  const intNew = INT_BASE*(CO2_BASE-co2Cut)/CO2_BASE;
+  return {usdRp,prem,scope,fuel,red,add,total,contrib,co2Cut,perT,breakeven,intNew};
+}
+function renderSim(){
+  const s = sim();
+  $('premTxt').textContent = `Rp ${fmt(s.prem,1)} juta/ton`;
+  $('fill').style.width = (s.prem/7.5*100)+'%';
+  $('totTxt').innerHTML = `Total biaya: Rp ${fmt(s.total,1)} M &nbsp;(batas Rp ${fmt(KPI2_LIMIT)} M)`;
+  const cutR = s.co2Cut>=1000 ? Math.round(s.co2Cut/100)*100 : Math.round(s.co2Cut/10)*10;
+  $('co2Txt').innerHTML = `CO<sub>2</sub> turun ≈ ${fmt(cutR)} ton · biaya ≈ Rp ${fmt(Math.round(s.perT))} juta/ton CO<sub>2</sub>`;
+  const ok = s.total <= KPI2_LIMIT || $('shipperPays').checked;
+  const v = $('verdict');
+  v.className = 'verdict'+(ok?' ok':'');
+  if($('shipperPays').checked) v.textContent = 'LAYAK · selisih harga ditanggung pengirim';
+  else if(ok) v.textContent = `LAYAK · total biaya di bawah batas Rp ${KPI2_LIMIT} M (KPI 2 lulus)`;
+  else v.textContent = `BELUM LAYAK · layak bila selisih < Rp ${fmt(s.breakeven,1)} juta/ton`;
+  $('c4detail').innerHTML = `
+    <code>Selisih dari pasar: US$ ${$('usd').value} × ${fmt(+$('fx').value)} = Rp ${fmt(s.usdRp,2)} jt/ton</code> <button class="link" id="useMkt">[pakai]</button><br>
+    <code>BBM ${s.scope==='all'?'seluruh armada':s.scope} = ${fmt(s.fuel,1)} ton/th</code><br>
+    <code>Tambahan biaya = ${fmt(s.fuel,1)} × Rp ${fmt(s.prem,2)} jt = Rp ${fmt(s.add,2)} M/th</code><br>
+    <code>Total biaya = ${fmt(COST_BASE,2)} + ${fmt(s.add,2)} = Rp ${fmt(s.total,2)} M</code> → KPI2 ${s.total<=KPI2_LIMIT?'lulus':'gagal'}<br>
+    <code>Kontribusi = ${fmt(CONTRIB_BASE,2)} − ${fmt(s.add,2)} = Rp ${fmt(s.contrib,2)} M</code><br>
+    <code>CO₂ turun = ${fmt(s.fuel,1)} × ${String(EF).replace('.',',')} × ${fmt(s.red*100,1)}% = ${fmt(s.co2Cut)} ton/th</code><br>
+    <code>Biaya abatement = Rp ${fmt(s.add,2)} M ÷ ${fmt(s.co2Cut)} t = Rp ${fmt(s.perT,2)} jt/t CO₂</code><br>
+    <code>Batas layak = (${KPI2_LIMIT} − ${fmt(COST_BASE,2)}) ÷ ${fmt(s.fuel,1)} = Rp ${fmt(s.breakeven,2)} jt/ton</code><br>
+    <code>KPI6 emisi: ${fmt(CO2_BASE)} → ${fmt(CO2_BASE-s.co2Cut)} t/th · KPI7: ${fmt(INT_BASE,3)} → ${fmt(s.intNew,3)} kg/TEU-km</code>`;
+  $('useMkt').onclick=()=>{ $('prem').value = s.usdRp; renderAll(); };
+}
+
+/* ======================= PANEL 3 ======================= */
+function intOptions(){
+  const s=sim(); const cur=$('eInt').value||'A';
+  const opts = [
+    ['A', INT_BASE, 'Alternatif A'],
+    ['Y1', 0.370, 'tahun 1 (dengan BAHTERA)'],
+    ['B', 0.401, 'Alternatif B'],
+    ['SIM', s.intNew, 'setelah B30 (simulator)'],
+  ];
+  $('eInt').innerHTML = opts.map(o=>`<option value="${o[0]}" data-v="${o[1]}">${fmt(o[1],3)} kg CO₂/TEU-km · ${o[2]}</option>`).join('');
+  $('eInt').value = cur;
+}
+function renderEmission(){
+  intOptions();
+  const L = LANES.find(l=>l.id===$('eLane').value);
+  const n = Math.max(1, parseInt($('eQty').value)||1);
+  const I = parseFloat($('eInt').selectedOptions[0].dataset.v);
+  const km = L.nm*NM_KM;
+  const per = I*km;
+  $('eDist').textContent = `${fmt(L.nm)} nm = ${fmt(Math.round(km))} km`;
+  $('eOut').innerHTML = `≈ ${fmt(Math.round(per))} kg CO<sub>2</sub> per TEU` + (n>1?` <span class="small" style="font-weight:400">· total ${fmt(Math.round(per*n))} kg untuk ${n} TEU</span>`:'');
+  $('c3').innerHTML = `
+    <div><code>1) CO₂ rute = BBM rute × ${String(EF).replace('.',',')}</code> → jaringan: ${fmt(FUEL_TOTAL,1)} t × 3,114 = ${fmt(CO2_BASE)} t CO₂/th</div>
+    <div><code>2) Intensitas = CO₂ jaringan ÷ TEU-km terangkut</code> = ${fmt(I,3)} kg CO₂/TEU-km</div>
+    <div><code>3) Emisi kontainer = intensitas × jarak × TEU</code></div>
+    <div><code>&nbsp;&nbsp;&nbsp;${fmt(L.nm)} nm × 1,852 = ${fmt(km,1)} km</code></div>
+    <div><code>&nbsp;&nbsp;&nbsp;${fmt(I,3)} × ${fmt(km,1)} × ${n} = ${fmt(per*n,1)} kg CO₂</code></div>
+    <div class="src">Sumber: §3.11.5, Tabel 18, Tabel 57; GLEC Framework (2023) / ISO 14083:2023. Diperlukan pelanggan untuk PSPK 1 &amp; 2 (berlaku 1 Jan 2027).</div>`;
+}
+function downloadCard(){
+  const L = LANES.find(l=>l.id===$('eLane').value);
+  const n = Math.max(1, parseInt($('eQty').value)||1);
+  const I = parseFloat($('eInt').selectedOptions[0].dataset.v);
+  const km = L.nm*NM_KM, per=I*km;
+  const html = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Kartu Emisi BAHTERA</title>
+  <style>body{font-family:'Times New Roman',serif;max-width:560px;margin:30px auto;color:#1b1b1b}
+  h1{background:#1f3864;color:#fff;font-size:18px;padding:10px 14px;margin:0}
+  table{width:100%;border-collapse:collapse;border:1px solid #cfd6e0}td{padding:7px 12px;border-bottom:1px solid #e5e9ef}
+  td:first-child{color:#777;width:45%}</style></head><body>
+  <h1>BAHTERA | Kartu Emisi per Kontainer</h1><table>
+  <tr><td>Periode</td><td>Minggu ${week} / 2027</td></tr>
+  <tr><td>Pengiriman</td><td>${n} TEU, ${L.from} → TSM (${L.route})</td></tr>
+  <tr><td>Jarak</td><td>${fmt(L.nm)} nm = ${fmt(Math.round(km))} km</td></tr>
+  <tr><td>Intensitas jaringan</td><td>${fmt(I,3)} kg CO₂/TEU-km</td></tr>
+  <tr><td>Emisi per TEU</td><td><b>≈ ${fmt(Math.round(per))} kg CO₂</b></td></tr>
+  <tr><td>Emisi total</td><td><b>≈ ${fmt(Math.round(per*n))} kg CO₂</b></td></tr>
+  <tr><td>Metode</td><td>GLEC Framework v3 / ISO 14083 — BBM rute × 3,114, dialokasikan per TEU-km</td></tr>
+  <tr><td>Operator</td><td>KPNB · Jaringan R2+R4+R7+R8</td></tr></table></body></html>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download=`Kartu_Emisi_${L.from}-TSM_${n}TEU_M${week}.html`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ======================= INIT ======================= */
+function renderAll(){ renderSlots(); renderBooking(); renderSim(); renderEmission(); }
+(function init(){
+  $('week').innerHTML = Array.from({length:52},(_,i)=>`<option value="${i+1}">Minggu ${i+1}</option>`).join('');
+  $('week').value = week;
+  $('week').onchange = ()=>{ week=+$('week').value; save(); $('bookMsg').textContent=''; renderAll(); };
+  $('lane').innerHTML = LANES.map(l=>`<option value="${l.id}">${l.from} → TSM</option>`).join('');
+  $('eLane').innerHTML = LANES.filter(l=>l.nm).map(l=>`<option value="${l.id}">${l.from} → TSM</option>`).join('');
+  $('prem').value = 267*16500/1e6;  // Rp 4,4055 jt/ton (S&P Global, kurs asumsi)
+  ['lane','qty'].forEach(id=>$(id).oninput=renderBooking);
+  ['eLane','eQty','eInt'].forEach(id=>$(id).oninput=renderEmission);
+  ['prem','scope','red','shipperPays','usd','fx'].forEach(id=>$(id).oninput=()=>{renderSim();renderEmission();});
+  $('bookBtn').onclick = doBook;
+  $('dlCard').onclick = downloadCard;
+  $('resetDemo').onclick = ()=>{ ['seg','bookings','week'].forEach(k=>{try{localStorage.removeItem('bahtera_'+k)}catch(e){}}); location.reload(); };
+  $('resetModel').onclick = ()=>{ SEG=JSON.parse(JSON.stringify(SEG_DEFAULT)); save(); renderAll(); };
+  document.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>$(b.dataset.calc).classList.toggle('open'));
+  renderAll();
+})();
+</script>
+</body>
+</html>
